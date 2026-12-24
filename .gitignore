@@ -1,0 +1,5 @@
+config.env
+data/
+cache/
+hasil/
+__pycache__/
