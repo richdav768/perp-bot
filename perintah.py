@@ -23,7 +23,7 @@ BANTUAN = """🤖 <b>PERINTAH BOT</b>
 <code>/laporan</code> → kirim laporan sekarang
 
 Desimal boleh pakai titik atau koma, misalnya 0.45 atau 0,45.
-<i>Bot hanya mencatat. Masuk, keluar, SL, dan TP tetap kamu lakukan sendiri di Hyperliquid.</i>"""
+<i>Bot hanya mencatat. Masuk, keluar, SL, dan TP tetap kamu lakukan sendiri di Hyperliquid atau OKX.</i>"""
 
 
 def angka(x):
@@ -59,11 +59,11 @@ def _pantau(st, now, arg):
         return "Harga belum bisa diambil. Coba kirim lagi sebentar lagi."
     k = D.cari_nama(arg[0], pasar)
     if not k:
-        return f"<b>{M.e(arg[0].upper()[:20])}</b> tidak ada di perp Hyperliquid. Cek lagi simbolnya."
+        return f"<b>{M.e(arg[0].upper()[:20])}</b> tidak ada di perp Hyperliquid{' (OKX sedang tidak bisa dibaca)' if D.okx_gagal else ' maupun OKX' if P.OKX_AKTIF else ''}. Cek lagi simbolnya."
     px = pasar[k]["harga"]
     a = {"koin": k, "bawah": x[0], "atas": x[-1], "dibuat": now, "sampai": now, "di_dalam": x[0] <= px <= x[-1], "luar": 0, "terakhir": px}
     st["area"].append(a)
-    t = f"✅ Dipantau: <b>{M.e(k)}</b> di {M._rentang(a)}. Harga sekarang {M.harga(px)}."
+    t = f"✅ Dipantau: <b>{M.e(M.nama_koin(k))}</b> di {M._rentang(a)}. Harga sekarang {M.harga(px)}."
     if k[:1] == "k":
         t += f"\nDi Hyperliquid, {M.e(k)} berarti harga untuk 1.000 {M.e(k[1:])}."
     if a["di_dalam"]:
@@ -77,7 +77,7 @@ def _daftar(st):
     if not st["area"]:
         return "Belum ada area pantauan. Tambahkan dengan <code>/pantau SOL 120 125</code>."
     return "🔔 <b>AREA PANTAUAN</b>\n" + "\n".join(
-        f"• <b>{M.e(a['koin'])}</b> {M._rentang(a)}" + (" (harga di dalam area)" if a["di_dalam"] else "") for a in st["area"])
+        f"• <b>{M.e(M.nama_koin(a['koin']))}</b> {M._rentang(a)}" + (" (harga di dalam area)" if a["di_dalam"] else "") for a in st["area"])
 
 
 def _hapus(st, arg):
@@ -135,7 +135,7 @@ def _bep(st, now, arg):
     if g * px <= g * p["masuk"]:
         return f"⚠️ {M._judul(p)}: harga {M.harga(px)} masih di sisi rugi dari harga masuk {M.harga(p['masuk'])}, jadi SL tidak dipindah."
     X.pindahkan_sl(p, now // 60_000 * 60_000 + 60_000)
-    return f"✅ {M._judul(p)}: SL di catatan bot sekarang {M.harga(p['sl'])}. Pindahkan juga di Hyperliquid."
+    return f"✅ {M._judul(p)}: SL di catatan bot sekarang {M.harga(p['sl'])}. Pindahkan juga di {D.bursa(p['koin'])}."
 
 
 def _tutup(st, now, arg, selesaikan):
@@ -201,7 +201,7 @@ def pantau_area(st, now, kabari):
     for a in st["area"][:]:
         if now - a["dibuat"] > P.AREA_BERLAKU_HARI * HARI:
             st["area"].remove(a)
-            kabari(st, f"⌛ Area {M.e(a['koin'])} {M._rentang(a)} sudah {P.AREA_BERLAKU_HARI} hari, jadi dihapus. Tambahkan lagi kalau masih perlu.")
+            kabari(st, f"⌛ Area {M.e(M.nama_koin(a['koin']))} {M._rentang(a)} sudah {P.AREA_BERLAKU_HARI} hari, jadi dihapus. Tambahkan lagi kalau masih perlu.")
             continue
         try:
             c = D.candle(a["koin"], "15m", mulai=max(a["sampai"], now - 10 * HARI))

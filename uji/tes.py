@@ -114,7 +114,7 @@ class Mesin(unittest.TestCase):
                           E.tentukan_grade(95, 1.4, pola, True), E.tentukan_grade(95, 1.9, pola, True), E.tentukan_grade(95, 3, {**pola, "volume_x": 1.9}, True)],
                          ["AAA", "AA", "A", None, None, "A", "A"])
         self.assertEqual((P.VOLUME_MIN, P.SPREAD_MAKS, P.UMUR_LISTING_HARI, P.POSISI_MAKS, P.TAHAN_MAKS_JAM, P.LEVERAGE_MAKS, P.SINYAL_BERLAKU_MENIT, P.RETEST_MAKS_CANDLE * 15),
-                         (10_000_000, 0.0005, 30, 2, 48, 5, 90, 360))
+                         (6_000_000, 0.0005, 30, 4, 48, 5, 90, 360))
 
     def test_nama_pola(self):
         contoh = {"Inverse Head and Shoulders": [(0, 90), (6, 99), (14, 91), (22, 99), (32, 85), (42, 99), (50, 91.2), (58, 99), (59, 98)],
@@ -199,7 +199,8 @@ class Posisi(unittest.TestCase):
         self.assertTrue(X.boleh_masuk([], [p(1, "SL"), p(2, "TP2"), p(3, "SL")], "A", pagi + 5 * JAM)[0])
         self.assertTrue(X.boleh_masuk([], [p(1, "SL"), p(2, "SL")], "A", pagi + HARI + 1)[0])                  # jam 07.00 WIB dibuka lagi
         self.assertFalse(X.boleh_masuk([{"koin": "A"}], [], "A", pagi)[0])
-        self.assertFalse(X.boleh_masuk([{"koin": "B"}, {"koin": "C"}], [], "A", pagi)[0])
+        self.assertTrue(X.boleh_masuk([{"koin": k} for k in "BCD"], [], "A", pagi)[0])
+        self.assertEqual(X.boleh_masuk([{"koin": k} for k in "BCDE"], [], "A", pagi), (False, "sudah 4 posisi"))
 
 
 # ================================================================== bot lengkap dengan bursa & Telegram tiruan
@@ -251,9 +252,52 @@ class Bursa:
         return [{"t": int(c[0]), "o": repr(float(c[1])), "h": repr(float(c[2])), "l": repr(float(c[3])), "c": repr(float(c[4])), "v": repr(float(c[5] / (c[2] + c[3] + c[4]) * 3))} for c in d]
 
 
+class Okx:
+    """OKX tiruan dengan format jawaban yang sama: angka berupa teks, candle dari yang terbaru, maksimal 300 sekali minta dan 1.440 di alamat utama."""
+
+    def __init__(self, tes):
+        self.tes, self.koin, self.mati, self.volume, self.lain, self.minta, self.rusak = tes, {}, False, 5e7, {}, [], ()
+
+    def bursa(self):
+        b = Bursa(self.koin)
+        b.now = self.tes.b.now
+        return b
+
+    def jawab(self, alamat, jeda=0.06, coba=3, **isi):
+        self.minta.append((alamat, isi))
+        if self.mati or alamat in self.rusak:
+            raise D.GagalAmbil("OKX (tes): HTTP 403")
+        b, now = self.bursa(), int(self.tes.b.now)
+        if alamat == "public/instruments":
+            satu = lambda n, **k: {"instId": n, "instCategory": "1", "ctType": "linear", "settleCcy": "USDT", "state": "live", "ruleType": "normal", "lever": "20", "tickSz": "0.0000001", **k}
+            return [satu(f"{k}-USDT-SWAP", **self.lain.get(k, {})) for k in self.koin] + [
+                satu("NVDA-USDT-SWAP", instCategory="3"), satu("XAU-USDT-SWAP", instCategory="4"), satu("LAMA-USDT-SWAP", state="suspend"),
+                satu("PRA-USDT-SWAP", ruleType="pre_market"), satu("BTC-USD-SWAP", ctType="inverse", settleCcy="BTC")]
+        semua = [f"{k}-USDT-SWAP" for k in self.koin] + ["NVDA-USDT-SWAP", "XAU-USDT-SWAP", "LAMA-USDT-SWAP", "PRA-USDT-SWAP", "BTC-USD-SWAP"]
+        if alamat == "public/funding-rate":
+            return [{"instId": n, "fundingRate": "0.0001", "fundingTime": str(now + JAM), "nextFundingTime": str(now + 5 * JAM)} for n in semua]
+        if alamat == "market/tickers":
+            h = lambda n: b.harga(n.split("-")[0]) if n.split("-")[0] in self.koin else 10.0
+            return [{"instId": n, "last": repr(h(n)), "bidPx": repr(h(n) * 0.9999), "askPx": repr(h(n) * 1.0001), "volCcy24h": repr(self.volume / h(n)), "vol24h": "1"} for n in semua]
+        k = isi["instId"].split("-")[0]
+        if k not in self.koin:
+            return []
+        if alamat == "market/books":
+            return [{"bids": [[repr(b.harga(k) * 0.99995), "1", "0", "1"]], "asks": [[repr(b.harga(k) * 1.00005), "1", "0", "1"]], "ts": str(now)}]
+        if alamat == "public/funding-rate-history":
+            return [{"fundingTime": str(h * 4 * JAM), "realizedRate": "0.0001", "fundingRate": "0.0001"} for h in range(now // (4 * JAM), now // (4 * JAM) - isi["limit"], -1)]
+        tf = {v: x for x, v in D.BAR_OKX.items()}[isi["bar"]]
+        w = D.MS[tf]
+        x = b.jawab({"type": "candleSnapshot", "req": {"coin": k, "interval": tf, "startTime": max(0, isi["after"] - 1500 * w), "endTime": isi["after"] - 1}})
+        x = [c for c in x if c["t"] < isi["after"] and (alamat.endswith("history-candles") or c["t"] > now - 1440 * w)]
+        return [[str(c["t"]), c["o"], c["h"], c["l"], c["c"], "1", c["v"], repr(float(c["v"]) * (float(c["h"]) + float(c["l"]) + float(c["c"])) / 3), "1"] for c in x[::-1][:300]]
+
+
 class Bot(unittest.TestCase):
     def setUp(self):
         self.lama = (P.FOLDER_DATA, D._hl, D.sekarang_ms, M._api, N.ambil_semua, N.ambil_kalender, B.catat, M.time.sleep)
+        self.lama_okx, self.o = D._minta_okx, Okx(self)
+        D._minta_okx, D.okx_gagal = self.o.jawab, None
         self.tmp = tempfile.TemporaryDirectory()
         P.FOLDER_DATA = self.tmp.name
         self.btc = acak(21, 150)
@@ -266,6 +310,7 @@ class Bot(unittest.TestCase):
 
     def tearDown(self):
         P.FOLDER_DATA, D._hl, D.sekarang_ms, M._api, N.ambil_semua, N.ambil_kalender, B.catat, M.time.sleep = self.lama
+        D._minta_okx, D.okx_gagal = self.lama_okx, None
         self.tmp.cleanup()
 
     def telegram(self, metode, isi, tunggu=25, foto=None):
@@ -339,7 +384,7 @@ class Bot(unittest.TestCase):
             tanda = 1 if arah == "LONG" else -1
             uji = lambda info=info, db=db, jadwal=(), hidup=("a", "b"), st=st: B.syarat_lain(st, now, s, "SOL", info, db, jadwal, hidup)[0]
             self.assertIsNone(uji())
-            self.assertIn("volume", uji({**info, "volume": 9.9e6}))
+            self.assertIn("volume", uji({**info, "volume": 5.9e6}))
             self.assertIn("listing", uji(db=np.array([[now - 29 * HARI, 1, 1, 1, 1, 1.0]])))
             self.assertIn("funding", uji({**info, "funding": tanda * 0.000051}))
             self.assertIsNone(uji({**info, "funding": tanda * 0.000049}))
@@ -558,6 +603,12 @@ class Bot(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()) as f:
             self.assertTrue(B.cek())
         self.assertIn("Semua sumber wajib berfungsi", f.getvalue())
+        self.assertIn("GAGAL  OKX daftar koin", f.getvalue())         # OKX tidak wajib, jadi bot tetap siap
+        self.o.koin = {"ETH": self.btc, "ZIL": self.btc}
+        with contextlib.redirect_stdout(io.StringIO()) as f:
+            self.assertTrue(B.cek())
+        for x in ("OK     OKX daftar koin: 2 koin crypto, 2 koin tambahan", "OK     OKX candle", "OK     OKX order book", "OK     OKX funding"):
+            self.assertIn(x, f.getvalue())
         asli = M._api
         M._api = lambda m, isi, **k: (200, {"result": {"username": "tes_bot"}}) if m == "getMe" else asli(m, isi, **k)
         with contextlib.redirect_stdout(io.StringIO()) as f:
@@ -576,6 +627,182 @@ class Bot(unittest.TestCase):
         self.b.now += 50 * JAM
         self.assertTrue(B.pantau_posisi(st, self.b.now))
         self.assertEqual((st["posisi"], len(self.isi_pesan("48 JAM HABIS · SHORT Y"))), ([], 1))
+
+    # -------------------------------------------------------------- OKX
+    def test_okx_daftar_koin(self):
+        self.b.now = AWAL + 100 * HARI
+        self.b.koin["kPEPE"] = self.btc * [1, 1000, 1000, 1000, 1000, 1]
+        self.b.koin["LIT"] = self.btc * [1, 9, 9, 9, 9, 1]
+        self.o.koin = {k: self.btc for k in ("ZIL", "X", "PEPE", "LIT", "BTC")}
+        x = D.pasar()
+        self.assertEqual({k for k in x if D.dari_okx(k)}, {"ZIL@OKX", "X@OKX", "PEPE@OKX", "LIT@OKX", "BTC@OKX"})      # saham, emas, pra-listing, dan perp berjaminan BTC tidak ikut
+        z = x["ZIL@OKX"]
+        self.assertAlmostEqual(z["volume"], 5e7)
+        self.assertAlmostEqual(z["funding"], 0.0001 / 4)              # ditagih tiap 4 jam, dihitung per jam
+        self.assertAlmostEqual(z["harga"], self.b.harga("BTC"))
+        self.assertEqual((z["leverage"], z["tick"], "hl" in z, D.dipakai(z)), (20, 1e-7, False, True))
+        self.assertEqual((x["PEPE@OKX"]["hl"]["koin"], D.dipakai(x["PEPE@OKX"]), D.dipakai(x["X@OKX"])), ("kPEPE", False, False))     # volumenya di Hyperliquid cukup
+        self.assertNotIn("hl", x["LIT@OKX"])                          # simbol sama, harga jauh berbeda: koin lain
+        self.b.volume = 5.9e6
+        y = D.pasar()
+        self.assertEqual((D.dipakai(y["X@OKX"]), D.dipakai(y["PEPE@OKX"])), (True, True))
+        self.assertEqual([D.cari_nama(t, y) for t in ("zil", "ZILUSDT", "pepe", "X", "$zil", "ngasal")], ["ZIL@OKX", "ZIL@OKX", "kPEPE", "X", "ZIL@OKX", None])
+        P.OKX_AKTIF = False
+        try:
+            self.assertFalse([k for k in D.pasar() if D.dari_okx(k)])
+        finally:
+            P.OKX_AKTIF = True
+        self.assertEqual([D.dasar(k) for k in ("kPEPE", "PEPE@OKX", "ZIL@OKX", "SOL")], ["PEPE", "PEPE", "ZIL", "SOL"])
+        self.assertEqual(M.info_koin("ZIL@OKX"), ("ZIL", "Zilliqa", "Layer 1"))
+
+    def test_okx_candle_sama_dengan_hyperliquid(self):
+        """Data yang sama lewat dua bursa harus menghasilkan candle yang sama, termasuk saat harus diambil beberapa kali."""
+        self.b.now = AWAL + 120 * HARI + 7 * MENIT
+        self.o.koin = {"X": self.btc, "BARU": self.btc[self.btc[:, 0] >= AWAL + 110 * HARI]}
+        for tf, k in (("4h", {"jumlah": 400}), ("1h", {"jumlah": 300}), ("15m", {"jumlah": 260}), ("1m", {"mulai": self.b.now - 2 * JAM, "berjalan": True}),
+                      ("15m", {"mulai": self.b.now - 20 * HARI}), ("1h", {"jumlah": 50, "akhir": self.b.now - 80 * HARI})):
+            a, b = D.candle("X", tf, **k), D.candle("X@OKX", tf, **k)
+            self.assertGreater(len(a), 40)
+            np.testing.assert_allclose(a, b, rtol=1e-9)
+        self.assertEqual(len(D.candle("BARU@OKX", "4h", 400)), 60)    # baru listing 10 hari
+        self.assertEqual(len(D.candle("HILANG@OKX", "4h", 60)), 0)    # sudah dihapus dari OKX
+
+    def test_okx_sinyal_sama_dengan_mesin_backtest(self):
+        self.b.koin = {"BTC": self.btc}
+        self.o.koin = {"ZIL": self.btc}
+        dari, sampai, dapat = AWAL + 118 * HARI, AWAL + 139 * HARI, []
+        asli = B.hitung_sinyal
+        try:
+            B.hitung_sinyal = lambda *a: (lambda r: (dapat.extend((s["arah"], s["waktu"], s["tf"], s["grade"], round(s["skor"], 6), round(s["rr"], 6)) for k, s, *_ in r if k == "ZIL@OKX"), r)[1])(asli(*a))
+            self.putar(dari, sampai)
+        finally:
+            B.hitung_sinyal = asli
+        harap = [(s["arah"], s["waktu"], s["tf"], s["grade"], round(s["skor"], 6), round(s["rr"], 6)) for s in sinyal(self.btc) if dari + 6 * JAM < s["waktu"] <= sampai]
+        self.assertGreater(len(harap), 2)
+        self.assertEqual(sorted(x for x in dapat if x[1] > dari + 6 * JAM), sorted(harap))
+
+    def test_okx_isi_pesan(self):
+        for hl in (None, 3e6):
+            self.pesan.clear()
+            for f in ("state.json", "jurnal.csv"):
+                with contextlib.suppress(OSError):
+                    os.remove(os.path.join(self.tmp.name, f))
+            s = self.pilih(arah="LONG")
+            self.b.koin = {"BTC": self.btc}
+            self.o.koin = {"ZIL": self.btc}
+            if hl:
+                self.b.koin["ZIL"] = self.btc
+                asli = self.b.jawab
+
+                def sepi(isi, beban=20, coba=4):
+                    x = asli(isi)
+                    if isi["type"] == "metaAndAssetCtxs":
+                        x[1][1]["dayNtlVlm"] = str(hl)
+                    return x
+                D._hl = sepi
+            self.mulai(s)
+            foto = [t for m, t in self.pesan if m == "sendPhoto" and "Zilliqa (ZIL)" in t]
+            self.assertEqual(len(foto), 1)
+            self.assertIn(f"SINYAL LONG PERP · GRADE {s['grade']} · OKX", foto[0])
+            lanjut = next(t for t in self.isi_pesan("BATALKAN KALAU") if "OKX" in t)
+            for x in ("pasang SL dan TP2 di OKX", "Volume 24 jam di OKX", "juga ada di Hyperliquid, tapi volumenya di sana hanya $3,0 juta" if hl else "tidak ada di Hyperliquid"):
+                self.assertIn(x, lanjut)
+            self.assertNotIn("@OKX", "".join(t for _, t in self.pesan))
+            for t in self.isi_pesan("Bitcoin (BTC)"):                 # pesan koin Hyperliquid tidak ikut berubah
+                self.assertNotIn("OKX", t)
+            self.assertEqual([p["koin"] for p in B.muat()["posisi"] if "ZIL" in p["koin"]], ["ZIL@OKX"])
+
+    def test_okx_mati_tidak_mengganggu_hyperliquid(self):
+        s = self.pilih(arah="LONG")
+        hasil = []
+        for keadaan in ("tanpa", "mati", "candle rusak"):
+            self.pesan.clear()
+            for f in ("state.json", "jurnal.csv"):
+                with contextlib.suppress(OSError):
+                    os.remove(os.path.join(self.tmp.name, f))
+            P.OKX_AKTIF, self.o.mati, self.o.rusak = keadaan != "tanpa", keadaan == "mati", ("market/candles", "market/history-candles") if keadaan == "candle rusak" else ()
+            self.o.koin = {k: self.btc for k in ("ZIL", "ARB", "SUI", "UNI", "ADA")}
+            try:
+                self.putar(s["waktu"] - 7 * JAM, s["waktu"] + 6 * JAM)
+            finally:
+                P.OKX_AKTIF = True
+            hasil.append([t for _, t in self.pesan if "OKX belum bisa dibaca" not in t and "LAPORAN" not in t])
+            self.assertEqual(len(self.isi_pesan("OKX belum bisa dibaca")), keadaan == "mati")            # dikabari sekali saja
+            self.assertFalse(self.isi_pesan("Bot belum bisa membaca data"))
+        self.assertTrue(any("SINYAL LONG PERP" in t for t in hasil[0]))
+        self.assertEqual(hasil[0], hasil[1])
+        self.assertEqual(hasil[0], hasil[2])
+        self.o.rusak, self.o.mati = (), True
+        self.b.now += 900_000
+        B.putaran()
+        self.assertIn("OKX", B.muat()["sumber_mati"])
+        self.b.now += 2 * JAM
+        B.putaran()
+        self.o.mati = False
+        self.b.now += 900_000
+        B.putaran()
+        self.assertEqual(len(self.isi_pesan("OKX sudah bisa dibaca lagi")), 1)
+        self.assertNotIn("OKX", B.muat()["sumber_mati"])
+
+    def test_okx_berhenti_dicoba_kalau_mati(self):
+        """Setelah 3 kali gagal, OKX tidak diminta lagi, supaya bot tidak lambat. Koin yang hilang dianggap tidak punya candle."""
+        n, asli = [], D._sesi.get
+
+        class Jawab:
+            def __init__(self, kode, isi):
+                self.status_code, self.isi = kode, isi
+
+            def json(self):
+                return self.isi
+        try:
+            D._okx.update(gagal=0, sampai=0.0)
+            D._sesi.get = lambda url, **k: n.append(url) or Jawab(403, {})
+            for _ in range(10):
+                with self.assertRaises(D.GagalAmbil):
+                    self.lama_okx("market/tickers", instType="SWAP")
+            self.assertEqual(len(n), 3)
+            D._okx.update(gagal=0, sampai=0.0)
+            D._sesi.get = lambda url, **k: Jawab(200, {"code": "51001", "data": [], "msg": "tidak ada"})
+            self.assertEqual(self.lama_okx("market/candles", instId="A-USDT-SWAP"), [])
+            D._sesi.get = lambda url, **k: Jawab(200, {"code": "0", "data": [[1]], "msg": ""})
+            self.assertEqual(self.lama_okx("market/candles", instId="A-USDT-SWAP"), [[1]])
+        finally:
+            D._sesi.get = asli
+            D._okx.update(gagal=0, sampai=0.0)
+
+    def test_okx_posisi_dan_perintah(self):
+        self.o.koin = {"ZIL": self.btc, "X": self.btc}
+        self.b.now = AWAL + 100 * HARI
+        h = self.b.harga("X")
+        self.assertIn("Dipantau: <b>ZIL (OKX)</b>", self.kirim_perintah(f"/pantau zil {h * 1.05:.4f}"))
+        self.assertIn("ZIL (OKX)", self.kirim_perintah("/daftar"))
+        self.assertIn("maupun OKX", self.kirim_perintah("/pantau NGASAL 1 2"))
+        self.assertIn("1 area", self.kirim_perintah("/hapus ZIL"))
+        p = {"id": "a", "koin": "ZIL@OKX", "arah": "SHORT", "grade": "AA", "skor": 85.0, "pola": "Pennant", "tf": "4h", "volume_x": 2.5, "waktu": self.b.now, "level": h * 1.02, "entry": h * 1.01,
+             "batas": h, "sl": h * 1.5, "sl_awal": h * 1.5, "tp1": h * 0.7, "tp2": h * 0.5, "rr": 3.0, "risiko": 0.03, "risiko_modal": 0.35, "berlaku": self.b.now + 90 * MENIT, "funding": 0.0,
+             "status": "tunggu", "tp1_kena": False, "leverage": 5, "tick": 1e-4}
+        X.isi(p, h * 1.01, self.b.now)
+        st = B.muat()
+        st["posisi"].append(p)
+        B.simpan(st)
+        self.assertEqual(X.boleh_masuk([p], [], "ZIL", self.b.now), (False, "koin sedang dipegang"))   # koin yang sama di Hyperliquid juga ditahan
+        self.assertEqual(X.boleh_masuk([{"koin": "kPEPE"}], [], "PEPE@OKX", self.b.now)[0], False)
+        self.assertTrue(X.boleh_masuk([p], [], "X", self.b.now)[0])
+        self.assertIn("SHORT ZIL (OKX)", self.kirim_perintah("/posisi"))
+        self.assertIn("Pindahkan juga di OKX", self.kirim_perintah("/bep zil"))
+        self.b.now += 3 * HARI                                        # posisi OKX dipantau sampai selesai, lalu dicatat
+        self.assertTrue(B.pantau_posisi(st := B.muat(), self.b.now))
+        self.assertEqual((st["posisi"], [j["koin"] for j in B.baca_jurnal()]), ([], ["ZIL@OKX"]))
+        d = B.susun_laporan(st, self.b.now, D.pasar(), [], True)
+        self.assertEqual((d["koin"]["jumlah"], d["koin"]["okx"]), (3, 1))                              # X dinilai dari Hyperliquid saja
+        t = M.laporan(d, True)
+        self.assertIn("(2 di Hyperliquid, 1 di OKX)", t)
+        self.assertIn("<b>OKX</b>: 1 posisi", t)
+        a = D.funding_dibayar("ZIL@OKX", self.b.now - HARI, self.b.now)
+        self.assertAlmostEqual(a, 6 * 0.0001)
+
+    def test_okx_harga_dibulatkan(self):
+        self.assertEqual([X.bulat({"tick": 0.001}, 1.48734), X.bulat({"tick": 1e-7}, 0.00106311), X.bulat({}, 1.48734), X.bulat({"tick": 0.1}, 1.5)], [1.487, 0.0010631, 1.48734, 1.5])
 
     def test_sumber_berita(self):
         rss = "<rss><channel><item><title><![CDATA[Fed &amp; Bitcoin]]></title><link>https://a.com/1</link><pubDate>Thu, 01 Jan 2026 00:00:00 GMT</pubDate></item></channel></rss>"
@@ -676,12 +903,12 @@ class Backtest(unittest.TestCase):
     def test_simulasi_kuota(self):
         candle = lambda baris: np.array([[AWAL + i * M5, *b, 1.0] for i, b in enumerate(baris)], float)
         s = {"arah": "LONG", "grade": "A", "skor": 75.0, "entry": 100.0, "sl": 99.0, "tp2": 103.0, "tf": "1h", "risiko": 0.01}
-        d = {k: candle([(100, 100.2, 99.9, 100)] + [(100, 100.2, 98, 99)] * 40) for k in "ABCDE"}
-        semua = [{**s, "koin": k, "waktu": AWAL + float(M5) * w, "j": w - 1} for k, w in (("A", 1), ("B", 1), ("C", 1), ("D", 5), ("E", 6))]
+        d = {k: candle([(100, 100.2, 99.9, 100)] + [(100, 100.2, 98, 99)] * 40) for k in "ABCDEFG"}
+        semua = [{**s, "koin": k, "waktu": AWAL + float(M5) * w, "j": w - 1} for k, w in (("A", 1), ("B", 1), ("C", 1), ("D", 1), ("E", 1), ("F", 5), ("G", 6))]
         catat = {}
         x = S.simulasi(semua, lambda k, a: d[k], {k: S.Funding(np.zeros((0, 2))) for k in d}, catat=catat)
-        self.assertEqual([p["koin"] for p in x], ["A", "B"])
-        self.assertEqual(catat, {"sudah 2 posisi": 1, "sudah 2 SL berturut-turut": 2})
+        self.assertEqual([p["koin"] for p in x], ["A", "B", "C", "D"])
+        self.assertEqual(catat, {"sudah 4 posisi": 1, "sudah 2 SL berturut-turut": 2})
         self.assertAlmostEqual(x[0]["hasil_r"], -1.15)
 
     def test_putusan_jujur(self):

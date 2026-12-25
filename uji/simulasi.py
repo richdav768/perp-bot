@@ -104,7 +104,7 @@ def saring(sinyal, funding, volume, catat):
         k, arah = s["koin"], 1 if s["arah"] == "LONG" else -1
         s["volume24"] = volume[k].saat(s["waktu"])
         s["funding"] = arah * funding[k].saat(s["waktu"])
-        alasan = ("volume di bawah $10 juta" if s["volume24"] < P.VOLUME_MIN else
+        alasan = (f"volume di bawah {P.TEKS_VOLUME}" if s["volume24"] < P.VOLUME_MIN else
                   "listing kurang dari 30 hari" if volume[k].umur_hari(s["waktu"]) < P.UMUR_LISTING_HARI else
                   "funding terlalu mahal" if s["funding"] > P.FUNDING_MAKS_PER_JAM else
                   "dekat jadwal Fed/CPI" if agenda.dekat(s["waktu"]) else None)
@@ -116,7 +116,7 @@ def saring(sinyal, funding, volume, catat):
 
 
 def simulasi(sinyal, candle, funding, telat=0, bep=True, biaya=P.BIAYA, catat=None, _simpan=None):
-    """Maksimal 2 posisi, satu koin satu posisi, berhenti sampai besok setelah 2 SL berturut-turut."""
+    """Maksimal P.POSISI_MAKS posisi, satu koin satu posisi, berhenti sampai besok setelah 2 SL berturut-turut."""
     simpan = {} if _simpan is None else _simpan
     urut = sorted(sinyal, key=lambda s: (s["waktu"], -list(P.GRADE).index(s["grade"]), -s["skor"], s["koin"], s["arah"]))
     selesai, aktif = [], []
@@ -132,7 +132,7 @@ def simulasi(sinyal, candle, funding, telat=0, bep=True, biaya=P.BIAYA, catat=No
             tolak("koin sedang dipegang")
             continue
         if len(aktif) >= P.POSISI_MAKS:
-            tolak("sudah 2 posisi")
+            tolak(f"sudah {P.POSISI_MAKS} posisi")
             continue
         awal, beruntun, berhenti = np.floor(t / HARI) * HARI, 0, False   # hari berganti jam 07.00 WIB = 00.00 UTC
         for p in sorted((p for p in selesai[-60:] if p["waktu_keluar"] > awal), key=lambda p: p["waktu_keluar"]):

@@ -7,6 +7,7 @@ import re
 import time
 from datetime import datetime, timedelta, timezone
 import requests
+import data as D
 import pengaturan as P
 import pola as L
 
@@ -77,9 +78,14 @@ def info_koin(koin):
     if not _koin:
         with open(os.path.join(P.FOLDER, "koin.json"), encoding="utf-8") as f:
             _koin.update(json.load(f))
-    simbol = koin[1:] if koin[:1] == "k" and koin[1:].isupper() else koin
+    simbol = D.dasar(koin)
     nama, sektor = _koin.get(simbol, (simbol, "Crypto"))
     return simbol, nama, sektor
+
+
+def nama_koin(koin):
+    """Penulisan di pesan: 'ZIL@OKX' -> 'ZIL (OKX)'. Koin Hyperliquid ditulis apa adanya."""
+    return D.tanpa_bursa(koin) + (" (OKX)" if D.dari_okx(koin) else "")
 
 
 # ================================================================== kirim
@@ -243,7 +249,7 @@ def _rincian(p):
     f = p["funding"]
     x.append(f"💸 Funding: {persen(abs(f) * 100, 4, False)} per jam, " + ("kamu yang bayar, masih normal" if f > 0 else "kamu yang dibayar" if f < 0 else "nol"))
     juta = f"{p['volume24'] / 1e6:,.0f}".replace(",", ".")
-    x.append(f"📊 Volume 24 jam di Hyperliquid ${juta} juta, spread {persen(p['spread'] * 100, 3, False)}")
+    x.append(f"📊 Volume 24 jam di {D.bursa(p['koin'])} ${juta} juta, spread {persen(p['spread'] * 100, 3, False)}")
     x.append(f"🛡 Perkiraan likuidasi di {p['leverage']}x: sekitar {persen(p['likuidasi'] * 100, 0, False)} dari harga masuk, jauh di luar SL")
     ag = p.get("agenda")
     berita = "Tidak ada berita bahaya" if naik else "Berita bahaya tidak menahan sinyal short"
@@ -253,16 +259,26 @@ def _rincian(p):
     return [e(t) for t in x]
 
 
+def _di_hyperliquid(p):
+    """Khusus koin OKX: apakah koin ini juga bisa dibeli di Hyperliquid?"""
+    x = p.get("hl")
+    if not x:
+        return "ℹ️ Koin ini <b>tidak ada di Hyperliquid</b>, jadi butuh akun OKX."
+    return ("ℹ️ Koin ini juga ada di Hyperliquid" + (f" dengan nama {e(x['koin'])} (harganya 1.000x lipat)" if x["koin"] != D.tanpa_bursa(p["koin"]) else "")
+            + f", tapi volumenya di sana hanya ${angka(x['volume'] / 1e6)} juta. Harganya bisa sedikit berbeda dari angka di atas.")
+
+
 def sinyal(p, sekarang=None):
     """Dua pesan: (teks di bawah gambar, lanjutan). Paragraf pindah ke lanjutan kalau tidak muat di bawah gambar."""
     naik = p["arah"] == "LONG"
     _, nama, sektor = info_koin(p["koin"])
-    atas = [f"{'🟢' if naik else '🔴'} <b>SINYAL {p['arah']} PERP · GRADE {p['grade']}</b>"]
+    okx = D.dari_okx(p["koin"])
+    atas = [f"{'🟢' if naik else '🔴'} <b>SINYAL {p['arah']} PERP · GRADE {p['grade']}{' · OKX' if okx else ''}</b>"]
     if label_mode():
         atas.append(label_mode())
     if p["pola"] == L.PERINGATAN:
         atas.append(peringatan_pola())
-    atas += [f"<b>{e(nama)} ({e(p['koin'])})</b> · {e(sektor)} · skor <b>{angka(p['skor'])}/100</b>", ""]
+    atas += [f"<b>{e(nama)} ({e(D.tanpa_bursa(p['koin']))})</b> · {e(sektor)} · skor <b>{angka(p['skor'])}/100</b>", ""]
     a, b = area(p)
     ukuran = p["risiko_modal"] / p["risiko"]                         # % modal: risiko dibagi jarak SL
     R = ["💵 <b>RENCANA</b>",
@@ -280,19 +296,20 @@ def sinyal(p, sekarang=None):
          f"• Harga sudah di {'atas' if naik else 'bawah'} {harga(p['batas'])}: jangan dikejar",
          f"• Harga menyentuh {harga(p['sl_awal'])} (SL) atau {harga(p['tp2'])} (TP2) sebelum kamu masuk",
          f"• Sudah lewat jam {jam(p['berlaku'], p['waktu'])} dan belum terisi" + (f" (ada {p['agenda']['judul']} jam {jam(p['agenda']['ts'], p['waktu'])})" if p.get("agenda") else ""), "",
-         "Begitu masuk, <b>langsung pasang SL dan TP2 di Hyperliquid</b>. Bot hanya mengecek tiap 15 menit.",
+         *([_di_hyperliquid(p), ""] if okx else []),
+         f"Begitu masuk, <b>langsung pasang SL dan TP2 di {D.bursa(p['koin'])}</b>. Bot hanya mengecek tiap 15 menit.",
          *([f"Catatan bot: masuk di {harga(p['masuk'])} jam {jam(p['waktu_masuk'])}."] if p["status"] == "aktif" else []), "",
          "<blockquote expandable><b>Data lengkap</b>\n" + "\n".join(_rincian(p)) + "</blockquote>", KAKI]
     kata = paragraf(p)
     teks = "\n".join(atas + [kata, ""] + R)
     if panjang(teks) > CAPTION_MAKS:
-        teks, X = "\n".join(atas + R), [f"<b>{e(p['koin'])}</b>", kata, ""] + X
+        teks, X = "\n".join(atas + R), [f"<b>{e(nama_koin(p['koin']))}</b>", kata, ""] + X
     return teks, "\n".join(X)
 
 
 # ================================================================== kabar sinyal & posisi
 def _judul(p):
-    return f"{p['arah']} {e(p['koin'])}"
+    return f"{p['arah']} {e(nama_koin(p['koin']))}"
 
 
 def masuk_area(p, px):
@@ -346,7 +363,7 @@ def berhenti(now):
 def bahaya_posisi(p, b):
     kata = ("Kamu punya sinyal LONG aktif di koin ini. Cek kebenarannya sekarang, lalu pertimbangkan keluar." if p["arah"] == "LONG" else
             "Kamu punya sinyal SHORT aktif di koin ini. Beritanya searah, tapi harga bisa bergerak liar. Pastikan SL terpasang.")
-    return f"🚨 <b>BERITA BAHAYA · {e(p['koin'])}</b>\n{_berita(b)}\n{kata}"
+    return f"🚨 <b>BERITA BAHAYA · {e(nama_koin(p['koin']))}</b>\n{_berita(b)}\n{kata}"
 
 
 def darurat(b):
@@ -358,7 +375,7 @@ def _rentang(a):
 
 
 def area_pilihan(a, px, arah):
-    return (f"🔔 <b>{e(a['koin'])} MASUK AREA PANTAUANMU</b>\nArea {_rentang(a)}, harga sekarang {harga(px)}{arah}.\n"
+    return (f"🔔 <b>{e(nama_koin(a['koin']))} MASUK AREA PANTAUANMU</b>\nArea {_rentang(a)}, harga sekarang {harga(px)}{arah}.\n"
             "<i>Ini peringatan harga, bukan sinyal.</i>")
 
 
@@ -410,7 +427,8 @@ def laporan(d, mingguan=False):
               f"Bot mencari sinyal <b>{'LONG' if naik else 'SHORT'}</b>. Sinyal {'short' if naik else 'long'} ditahan sampai BTC berbalik."]
     if d.get("koin"):
         k = d["koin"]
-        x.append(f"Dari {k['jumlah']} koin bervolume minimal $10 juta, {k['searah']} koin arahnya mendukung. {k['tunggu']} breakout sedang menunggu retest.")
+        asal = f" ({k['jumlah'] - k['okx']} di Hyperliquid, {k['okx']} di OKX)" if k.get("okx") else ""
+        x.append(f"Dari {k['jumlah']} koin bervolume minimal {P.TEKS_VOLUME}{asal}, {k['searah']} koin arahnya mendukung. {k['tunggu']} breakout sedang menunggu retest.")
     x += ["", f"💼 <b>Posisi aktif ({len(d['aktif'])})</b>"]
     for p in d["aktif"]:
         px = d["harga"].get(p["koin"])
@@ -436,15 +454,17 @@ def laporan(d, mingguan=False):
             ("Semua", lambda p: True), ("Grade A", lambda p: p["grade"] == "A"), ("Grade AA", lambda p: p["grade"] == "AA"),
             ("Grade AAA", lambda p: p["grade"] == "AAA"), ("LONG", lambda p: p["arah"] == "LONG"), ("SHORT", lambda p: p["arah"] == "SHORT"),
             ("Dengan pola jelas", lambda p: p["pola"] != L.PERINGATAN), ("Tanpa pola jelas", lambda p: p["pola"] == L.PERINGATAN))]
+        if any(D.dari_okx(p["koin"]) for p in d["jurnal"]):
+            x += [_baris(n, [p for p in d["jurnal"] if D.bursa(p["koin"]) == n]) for n in ("Hyperliquid", "OKX")]
         s = statistik(d["jurnal"])
         if s:
             x.append(f"Penurunan terdalam: {persen(-s['turun'], 2)} modal")
     x += ["", _kemajuan(d["jurnal"])]
     if d.get("area"):
-        x += ["", f"🔔 <b>Area pantauanmu ({len(d['area'])})</b>"] + [f"• {e(a['koin'])} {_rentang(a)}" for a in d["area"][:10]]
+        x += ["", f"🔔 <b>Area pantauanmu ({len(d['area'])})</b>"] + [f"• {e(nama_koin(a['koin']))} {_rentang(a)}" for a in d["area"][:10]]
     if d.get("hampir"):
         x += ["", "🟡 <b>Hampir jadi sinyal, tapi tidak dikirim</b>"] + [
-            f"• {e(y['arah'])} {e(y['koin'])} jam {jam(y['ts'], now) if wib(y['ts']).date() == t.date() else 'kemarin ' + jam(y['ts'])}: {e(y['alasan'][:160])}" for y in d["hampir"][-8:]]
+            f"• {e(y['arah'])} {e(nama_koin(y['koin']))} jam {jam(y['ts'], now) if wib(y['ts']).date() == t.date() else 'kemarin ' + jam(y['ts'])}: {e(y['alasan'][:160])}" for y in d["hampir"][-8:]]
     if d.get("berita"):
         x += ["", f"📰 <b>Berita penting {'minggu ini' if mingguan else '24 jam terakhir'}</b>"] + [f"{y['ikon']} {_berita(y)}" for y in d["berita"]]
     if d.get("agenda"):

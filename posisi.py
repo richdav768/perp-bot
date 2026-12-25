@@ -2,6 +2,7 @@
 CATATAN POSISI (paper trade). Aturannya sama dengan uji/simulasi.py: kalau SL dan TP tersentuh di candle yang sama, dianggap kena SL.
 Semua harga di sini harga asli, bukan yang dibalik.
 """
+import data as D
 import pengaturan as P
 from mesin import T, O, H, Lo, C, JAM, batas_masuk
 
@@ -27,7 +28,17 @@ def buat(s, koin, info, spread, agenda=None):
     if agenda:                                                         # ada Fed/CPI sebelum sinyalnya habis: berhenti berlaku 1 jam sebelumnya
         p["berlaku"] = min(p["berlaku"], int(agenda["ts"] - P.AGENDA_JAM * JAM))
     p["leverage"], p["likuidasi"] = leverage(p["risiko"], info["leverage"])
+    if D.dari_okx(koin):
+        p.update(tick=info.get("tick") or 0, hl=info.get("hl"))
+        for j in ("level", "entry", "batas", "sl", "sl_awal", "tp1", "tp2"):
+            p[j] = bulat(p, p[j])
     return p
+
+
+def bulat(p, x):
+    """Harga koin OKX dibulatkan ke kelipatan yang diterima OKX. Koin Hyperliquid tidak diubah."""
+    t = p.get("tick")
+    return float(f"{round(x / t) * t:.12g}") if t and x > 500 * t else x
 
 
 def leverage(risiko, maks_koin):
@@ -42,7 +53,7 @@ def leverage(risiko, maks_koin):
 def isi(p, harga, now):
     """Order dianggap terisi di harga ini."""
     p.update(status="aktif", masuk=float(harga), waktu_masuk=int(now), jarak_sl=abs(harga - p["sl_awal"]) / harga,
-             tp1=float(harga + P.TP1_LETAK * (p["tp2"] - harga)), habis=int(now) + P.TAHAN_MAKS_JAM * JAM, sampai=int(now) // MENIT * MENIT + MENIT)
+             tp1=bulat(p, float(harga + P.TP1_LETAK * (p["tp2"] - harga))), habis=int(now) + P.TAHAN_MAKS_JAM * JAM, sampai=int(now) // MENIT * MENIT + MENIT)
 
 
 def di_area(p, harga):
@@ -146,7 +157,7 @@ def hitung_hasil(p, funding_long=0.0):
 
 def boleh_masuk(posisi, selesai, koin, now):
     """(boleh, alasan). selesai = posisi yang sudah ditutup hari ini."""
-    if any(p["koin"] == koin for p in posisi):
+    if any(D.dasar(p["koin"]) == D.dasar(koin) for p in posisi):       # berlaku juga untuk koin yang sama di bursa lain
         return False, "koin sedang dipegang"
     if len(posisi) >= P.POSISI_MAKS:
         return False, f"sudah {P.POSISI_MAKS} posisi"

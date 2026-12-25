@@ -5,6 +5,7 @@ Tampilannya mengikuti contoh yang sudah disetujui. Memakai Pillow saja, tanpa br
 import os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+import data as D
 import mesin as E
 import pengaturan as P
 import pesan as M
@@ -143,8 +144,8 @@ def sinyal(p, x, d, path):
     kunci = [p["tp2"], p["sl"]] + [t[1] for k in ("atas", "bawah") for t in x[k] or []]
     k = Kanvas(d, mulai, max(12, int(len(v) * 0.42)), min(v[:, Lo].min(), *kunci), max(v[:, H].max(), *kunci))
     tf = M.TF[p["tf"]]
-    k.teks(28, 66, f"{p['koin']}/USDT PERP", F(46, "Bold"))
-    k.teks(30, 108, f"{tf} · Entry M15 · {M.tgl(p['waktu'], jam=True, tahun=True)}", F(24), ABU)
+    k.teks(28, 66, f"{D.tanpa_bursa(p['koin'])}/USDT PERP", F(46, "Bold"))
+    k.teks(30, 108, ("OKX · " if D.dari_okx(p["koin"]) else "") + f"{tf} · Entry M15 · {M.tgl(p['waktu'], jam=True, tahun=True)}", F(24), ABU)
     tanpa = p["pola"] == L.PERINGATAN
     k.teks(30, 154, "TANPA POLA JELAS" if tanpa else "Pola: " + p["pola"], F(35, "Bold"), MERAH_TEBAL if tanpa or g < 0 else BIRU)
     pil = f"{p['arah']} · GRADE {p['grade']}"

@@ -1,5 +1,5 @@
 """
-PENGATURAN BOT PERPETUAL HYPERLIQUID
+PENGATURAN BOT PERPETUAL HYPERLIQUID + OKX
 [ACC]    = sudah disetujui.
 [TEKNIS] = rincian yang dibutuhkan komputer untuk menjalankan aturan [ACC].
 """
@@ -48,12 +48,14 @@ TF_ENTRY, TF_KECIL, TF_BESAR = "15m", "1h", "4h"                       # entry, 
 TF_TEMBUS = (TF_KECIL, TF_BESAR)                                       # breakout dicari di H1 dan H4
 
 # ------------------------------------------------------------------ [ACC] koin
-VOLUME_MIN = 10_000_000                                                # volume 24 jam di Hyperliquid
-VOLUME_PINDAI = 0.7                                                    # [TEKNIS] koin bervolume 7-10 juta ikut dipantau, tapi sinyalnya tetap wajib 10 juta
+VOLUME_MIN = 6_000_000                                                 # volume 24 jam di bursanya (Hyperliquid, atau OKX untuk koin OKX)
+VOLUME_PINDAI = 0.7                                                    # [TEKNIS] koin yang volumenya baru 70% dari batas ikut dipantau, tapi sinyalnya tetap wajib mencapai batas
+TEKS_VOLUME = f"${VOLUME_MIN / 1e6:g} juta".replace(".", ",")              # dipakai di pesan, ikut berubah sendiri kalau batasnya diganti
 VOLUME_BATAS_LAPORAN = 20_000_000                                      # hanya untuk pengelompokan di laporan backtest
 UMUR_LISTING_HARI = 30
 SPREAD_MAKS = 0.0005                                                   # 0,05%
 BUKAN_CRYPTO = {"PAXG"}                                                # emas; saham & komoditas lain ada di bursa terpisah
+OKX_AKTIF = True                                                       # True = koin OKX ikut dicari. False = bot kembali hanya memakai Hyperliquid
 
 # ------------------------------------------------------------------ [ACC] syarat wajib
 EMA_BIAS = 50

@@ -58,6 +58,9 @@ KATA_SIMBOL = {"ONE", "GAS", "NEAR", "THE", "AI", "IP", "ID", "IO", "ME", "S", "
                "SAFE", "SKY", "CORE", "OM", "ACT", "FLOW", "MASK", "MOVE", "PEOPLE", "MEME", "SUN", "TRUMP", "PUMP",
                "SIGN", "HOT", "MET", "MON", "TST", "INIT", "NIL", "HYPER", "TURBO", "GOAT", "GRASS", "BLAST", "BLUR", "LAYER", "PROMPT", "BABY",
                "SUPER", "ACE", "ALT", "DASH", "SAGA", "STABLE", "MEGA", "DEEP", "KITE", "MEW", "BRETT", "PURR", "IO", "ALGO", "RENDER", "WIN", "LIT", "BIO", "BAN", "FORM", "OG", "ICE", "EPIC", "CC", "CETF", "ETF", "SEC", "ARK"}
+# tambahan untuk koin OKX yang simbol atau namanya kata umum
+KATA_UMUM |= {"home", "cap", "river", "open", "order", "tree", "major", "truth", "eden", "momentum", "recall"}
+KATA_SIMBOL |= {"HOME", "CAP", "RIVER", "OPEN", "ORDER", "TREE", "MAJOR", "TRUTH", "EDEN", "DUCK", "RECALL"}
 
 
 def _waktu(x):

@@ -1,19 +1,51 @@
-# Panduan Perp Bot Hyperliquid
+# Panduan Perp Bot Hyperliquid + OKX
 
-Bot ini mencari sinyal **LONG dan SHORT** untuk koin perpetual di Hyperliquid, memberi grade A, AA, atau AAA, lalu mengirimnya ke Telegram. Bot **tidak pernah membuka atau menutup posisi sendiri**, dan tidak butuh wallet, private key, atau API key.
+Bot ini mencari sinyal **LONG dan SHORT** untuk koin perpetual di Hyperliquid dan OKX, memberi grade A, AA, atau AAA, lalu mengirimnya ke Telegram. Bot **tidak pernah membuka atau menutup posisi sendiri**, dan tidak butuh wallet, private key, atau API key.
 
 > ## ⚠️ Baca dulu: belum terbukti untung
 >
 > | Periode uji | Hasil (% modal) |
 > |---|---|
-> | Feb – Nov 2024 | +10,7% |
-> | Des 2024 – Nov 2025 | +2,9% |
-> | Des 2025 – Nov 2026 | +10,1% |
+> | Feb – Nov 2024 | +6,7% |
+> | Des 2024 – Nov 2025 | +6,9% |
+> | Des 2025 – Nov 2026 | +8,7% |
 >
-> Dari 872 posisi, hanya **24% yang menang**, dengan rata-rata +0,09R dan ralat ±0,13R. Karena ralatnya lebih besar dari rata-ratanya, hasil plus ini masih bisa kebetulan.
-> Uji ini memakai harga Binance dan **perkiraan** volume Hyperliquid.
+> Dari 1.404 posisi, hanya **23% yang menang**, dengan rata-rata +0,05R dan ralat ±0,10R. Penurunan terdalamnya −22,1% modal. Karena ralatnya lebih besar dari rata-ratanya, hasil plus ini masih bisa kebetulan.
+> Uji ini memakai harga Binance, **perkiraan** volume Hyperliquid, dan batas volume $6 juta.
 >
-> **Pakai paper trade dulu sampai minimal 100 posisi (sekitar 4 bulan). Jangan pakai uang asli.**
+> **Koin tambahan dari OKX belum pernah diuji di data lama.** Uji terdekat (rata-rata 40–62 koin, setahun terakhir, termasuk koin yang lebih sepi) hasilnya antara +3,4% dan −6,0%, dibanding +8,7% kalau hanya koin Hyperliquid.
+>
+> **Pakai paper trade dulu sampai minimal 100 posisi (sekitar 2–3 bulan). Jangan pakai uang asli.**
+
+# Yang baru: OKX
+
+Semua fitur lama tetap ada. Yang ditambah sumber koinnya, dan batas volumenya diturunkan dari $10 juta ke **$6 juta** (berlaku untuk dua bursa).
+
+| | Penjelasan |
+|---|---|
+| Koin Hyperliquid | Sama persis seperti sebelumnya |
+| Koin OKX | Perp crypto (USDT) di OKX dengan volume minimal $6 juta. Aturan, grade, dan gambarnya sama. Saham dan emas tidak ikut |
+| Koin yang ada di dua-duanya | Kalau volumenya di Hyperliquid sudah $6 juta, dinilai dari Hyperliquid. Kalau belum, dinilai dari OKX. Jadi tidak dobel |
+| Tanda di Telegram | Sinyal OKX judulnya berakhiran **· OKX**. Sinyal tanpa tanda berarti Hyperliquid |
+| Batas posisi | Tetap maksimal 4 posisi, **digabung** untuk dua bursa. Berhenti setelah 2 SL berturut-turut juga digabung |
+| Kalau OKX bermasalah | Bot tetap jalan dengan koin Hyperliquid, dan kamu dikabari sekali |
+| Mematikan OKX | Di `pengaturan.py`, ubah `OKX_AKTIF = True` menjadi `OKX_AKTIF = False` |
+
+Bot tidak butuh akun atau API key OKX untuk membaca data. **Untuk trading di OKX kamu butuh akun OKX.** Sebelum mendaftar, cek dulu apakah bursanya ada di daftar resmi OJK. Di setiap sinyal OKX tertulis apakah koinnya juga ada di Hyperliquid.
+
+## Kalau versi lama sudah ada di GitHub
+Jadwal, token, dan catatan posisi lama tetap dipakai. Kamu hanya menimpa filenya:
+1. Ekstrak `perp-bot-okx.zip`, lalu buka foldernya sampai terlihat file `bot.py`.
+2. Buka repository `perp-bot` di GitHub → **Add file** → **Upload files**.
+3. Seret semua file dan folder seperti di bagian 2.2 (**kecuali `config.env`**), lalu klik **Commit changes**. File yang namanya sama otomatis diganti.
+4. Buka tab **Actions** → **Perp Bot** → **Run workflow** → pilih `cek`. Klik hasilnya, lalu buka langkah **Jalankan bot**.
+5. **Berhasil kalau** ada empat baris `OK     OKX ...`. Kalau tulisannya `GAGAL  OKX ...`, server GitHub ditolak OKX. Bot tetap jalan seperti versi lama, dan kirim screenshot-nya ke Claude.
+
+File `.github/workflows/perp-bot.yml` **tidak perlu diubah**. **Jangan jalankan versi lama dan versi ini bersamaan**, karena sinyal Hyperliquid-nya akan dobel.
+
+Kalau versi lama belum ada di GitHub, ikuti tiga tahap di bawah dari awal.
+
+---
 
 Pemasangannya ada tiga tahap. **Selesaikan satu tahap dulu sebelum lanjut ke tahap berikutnya.**
 
@@ -28,7 +60,7 @@ Pemasangannya ada tiga tahap. **Selesaikan satu tahap dulu sebelum lanjut ke tah
 # TAHAP 1. Laptop
 
 ### 1.1 Ekstrak
-Klik kanan `perp-bot.zip` → **Extract All**. Taruh di Desktop sebagai folder sendiri, **jangan digabung dengan folder `spot-bot`**.
+Klik kanan `perp-bot-okx.zip` → **Extract All**. Taruh di Desktop sebagai folder sendiri, **jangan digabung dengan folder `spot-bot`**.
 Buka foldernya sampai kamu melihat file `bot.py`.
 
 ### 1.2 Buat bot Telegram baru
@@ -52,7 +84,7 @@ TELEGRAM_CHAT_ID=123456789
 ```
 
 ### 1.4 Buka CMD di folder ini
-Di jendela folder `perp-bot`, klik kotak alamat di bagian atas, ketik `cmd`, tekan **Enter**. Muncul jendela hitam. Semua perintah di bawah diketik di sana.
+Di jendela folder `perp-bot-okx`, klik kotak alamat di bagian atas, ketik `cmd`, tekan **Enter**. Muncul jendela hitam. Semua perintah di bawah diketik di sana.
 
 ### 1.5 Pasang library
 ```
@@ -71,6 +103,7 @@ python bot.py telegram-test
 python bot.py cek
 ```
 **Berhasil kalau:** baris terakhirnya `Semua sumber wajib berfungsi. Bot siap dijalankan.`
+Kalau hanya baris OKX yang `GAGAL` di laptop, lanjut saja. Bisa jadi internetmu yang memblokir OKX, dan di GitHub hasilnya bisa berbeda.
 
 Tahap 1 selesai. Kalau mau dijalankan di laptop saja, klik dua kali `jalankan_bot` dan biarkan jendelanya terbuka. Kalau mau tanpa laptop, lanjut ke Tahap 2.
 
@@ -171,7 +204,7 @@ Selesai. **Jangan jalankan `jalankan_bot` di laptop bersamaan dengan GitHub**, k
 | Tiap 4 jam | Cari breakout baru di H4 dan perbarui arah koin serta BTC |
 | Jam 07.00 WIB | Laporan harian. Hari Senin laporan mingguan |
 
-Di data uji, rata-rata ada sekitar **6 posisi per minggu**, tapi bisa kosong beberapa hari atau muncul beberapa sekaligus.
+Di data uji (Hyperliquid saja), rata-rata ada sekitar **9–10 posisi per minggu**. Dengan OKX kemungkinan lebih banyak. Kadang kosong beberapa hari, kadang muncul beberapa sekaligus.
 
 # Aturan sinyal
 
@@ -187,7 +220,7 @@ Di data uji, rata-rata ada sekitar **6 posisi per minggu**, tapi bisa kosong beb
 | Berita bahaya koin itu | Menahan sinyal | Tidak menahan |
 | Fed dan CPI | Tidak ada sinyal 1 jam sebelum dan sesudahnya | Sama |
 
-Koinnya: crypto di perp Hyperliquid, volume minimal $10 juta per hari, listing minimal 30 hari, spread maksimal 0,05%.
+Koinnya: crypto di perp Hyperliquid dan OKX, volume minimal $6 juta per hari di bursanya, listing minimal 30 hari, spread maksimal 0,05%.
 
 | | A | AA | AAA |
 |---|---|---|---|
@@ -198,7 +231,7 @@ Koinnya: crypto di perp Hyperliquid, volume minimal $10 juta per hari, listing m
 | Risiko modal | 0,25% | 0,35% | 0,5% |
 
 - **Pola:** 12 pola dari foto dan versi kebalikannya. Breakout tanpa pola jelas tetap dikirim sebagai grade A, dengan peringatan HURUF BESAR.
-- **Batas:** maksimal 2 posisi, satu koin satu posisi, paling lama 48 jam. Setelah 2 SL berturut-turut, bot berhenti sampai jam 07.00 WIB berikutnya.
+- **Batas:** maksimal 4 posisi, satu koin satu posisi, paling lama 48 jam. Setelah 2 SL berturut-turut, bot berhenti sampai jam 07.00 WIB berikutnya.
 
 **Cara skor dihitung (total 100)**
 
@@ -222,6 +255,7 @@ Kalau salah satu gagal, lewatkan. Kalau sinyalnya batal lebih cepat, bot mengaba
 **Kalau nanti sudah memakai uang asli:**
 - Pilih **Isolated** dan leverage yang tertulis di sinyal (maksimal 5x).
 - Pasang **SL dan TP2 langsung di Hyperliquid** begitu masuk. Bot hanya mengecek tiap 15 menit, jadi jangan mengandalkan kabar dari bot.
+- Untuk sinyal OKX, pasang SL dan TP2-nya di OKX. Biaya OKX biasanya sedikit lebih tinggi dari Hyperliquid, dan funding-nya ditagih tiap beberapa jam, bukan tiap jam.
 - Hyperliquid memicu SL dan TP dengan **mark price**, sedangkan bot memakai harga transaksi. Hasilnya kadang sedikit berbeda.
 - Ukuran posisi dihitung dari risiko, bukan dari leverage. Menaikkan leverage tidak menambah untung kalau ukuran posisinya sama, hanya mendekatkan harga likuidasi.
 
@@ -262,6 +296,7 @@ Di GitHub, perintah dibalas saat bot berikutnya jalan, jadi bisa menunggu sampai
 | "Token ditolak Telegram" | Salin ulang token dari @BotFather. Pastikan tidak ada spasi |
 | Pesan tes tidak masuk | Pastikan sudah menekan **START** di bot yang baru |
 | Hyperliquid GAGAL | Ganti jaringan, misalnya hotspot HP, atau langsung pakai GitHub |
+| OKX GAGAL | Bot tetap jalan dengan Hyperliquid. Kalau di GitHub juga GAGAL, kirim screenshot-nya ke Claude |
 | "Jam komputermu meleset" | Settings Windows → Time & language → nyalakan **Set time automatically** |
 | Tidak ada sinyal beberapa hari | Kirim `/laporan`. Biasanya karena koin yang searah dengan BTC sedang sedikit |
 | Actions merah ❌ | Klik yang merah, buka langkah yang gagal, lalu kirim screenshot-nya ke Claude |
@@ -272,6 +307,6 @@ Di GitHub, perintah dibalas saat bot berikutnya jalan, jadi bisa menunggu sampai
 - Catatan semua posisi yang sudah selesai ada di `data/jurnal.csv`. Di GitHub, letaknya di branch **data**.
 - `python uji/tes.py` menjalankan tes semua aturan, tanpa internet.
 - `uji/jalankan_backtest.bat` menguji aturan ini di data setahun terakhir dengan volume Hyperliquid yang asli. Unduhannya ratusan MB, jadi pakai Wi-Fi.
-- Semua angka aturan ada di `pengaturan.py`.
+- Semua angka aturan ada di `pengaturan.py`. Batas volume ada di baris 51 (`VOLUME_MIN`).
 
 *Alat bantu analisis, bukan nasihat keuangan. Saya bukan penasihat keuangan berlisensi.*

@@ -1,5 +1,5 @@
 """
-PERP BOT - sinyal long & short perpetual Hyperliquid grade A / AA / AAA ke Telegram.
+PERP BOT - sinyal long & short perpetual Hyperliquid dan OKX grade A / AA / AAA ke Telegram.
 
   python bot.py telegram-test   cek Telegram dan cari Chat ID
   python bot.py cek             cek semua sumber data satu per satu
@@ -276,7 +276,8 @@ def perbarui_breakout(st, now, pasar):
     h4, h1 = _tutup_terakhir(P.TF_BESAR, now), _tutup_terakhir(P.TF_KECIL, now)
     if st["scan_h1"] >= h1:
         return
-    ramai = sorted(k for k, x in pasar.items() if x["volume"] >= P.VOLUME_PINDAI * P.VOLUME_MIN or k == "BTC")
+    ramai = sorted(k for k, x in pasar.items() if (x["volume"] >= P.VOLUME_PINDAI * P.VOLUME_MIN or k == "BTC") and D.dipakai(x))
+    utama = lambda daftar: [k for k in daftar if not D.dari_okx(k)]   # koin OKX yang gagal dibaca tidak boleh menahan koin Hyperliquid
     semua = st["scan_h4"] < h4
     if semua:
         st["arah"] = {}
@@ -285,8 +286,8 @@ def perbarui_breakout(st, now, pasar):
     if perlu:
         btc = _candle_segar("BTC", P.TF_BESAR, P.CANDLE_H4, h4)
         empat = D.banyak(lambda k: _candle_segar(k, P.TF_BESAR, P.CANDLE_H4, h4), perlu)
-        if semua and len(empat) < 0.8 * len(perlu):
-            raise D.GagalAmbil(f"candle H4 tidak lengkap ({len(empat)}/{len(perlu)} koin)")
+        if semua and len(utama(empat)) < 0.8 * len(utama(perlu)):
+            raise D.GagalAmbil(f"candle H4 tidak lengkap ({len(utama(empat))}/{len(utama(perlu))} koin)")
         for k, d in empat.items():
             st["arah"][k] = E.arah_koin(d, btc)
         e = float(E.ema(btc[:, E.C], P.EMA_BIAS)[-1])
@@ -294,8 +295,8 @@ def perbarui_breakout(st, now, pasar):
         st["scan_h4"] = h4
     cocok = [k for k in ramai if st["arah"].get(k)]
     satu = D.banyak(lambda k: _candle_segar(k, P.TF_KECIL, P.CANDLE_H1, h1), cocok)
-    if len(satu) < 0.8 * len(cocok):
-        raise D.GagalAmbil(f"candle H1 tidak lengkap ({len(satu)}/{len(cocok)} koin)")
+    if len(utama(satu)) < 0.8 * len(utama(cocok)):
+        raise D.GagalAmbil(f"candle H1 tidak lengkap ({len(utama(satu))}/{len(utama(cocok))} koin)")
     ada = {(x["koin"], x["arah"], x["tf"], x["tutup"]) for x in st["tunggu"]}
     for k, d in satu.items():
         for x in E.tembusan_terbaru(d, empat.get(k), st["arah"][k], now - RETEST_MS):
@@ -373,10 +374,15 @@ def _hampir(st, now, koin, arah, alasan):
     catat(f"{arah} {koin} tidak dikirim: {alasan}")
 
 
+PINDAH = "koin ini sekarang dinilai dari Hyperliquid, karena volumenya di sana sudah cukup"
+
+
 def syarat_lain(st, now, s, k, info, db, jadwal, hidup):
     """Syarat wajib di luar chart. Hasil: (alasan ditolak atau None, spread, harga tengah)."""
     if info is None:
-        return "koinnya tidak aktif lagi di Hyperliquid", 0, 0
+        return f"koinnya tidak aktif lagi di {D.bursa(k)}" if not (D.dari_okx(k) and D.okx_gagal) else "OKX sedang tidak bisa dibaca", 0, 0
+    if not D.dipakai(info):
+        return PINDAH, 0, 0
     if info["volume"] < P.VOLUME_MIN:
         return f"volume 24 jam baru ${M.angka(info['volume'] / 1e6)} juta", 0, 0
     if db[0, E.T] > now - P.UMUR_LISTING_HARI * HARI:
@@ -420,7 +426,7 @@ def _kirim_sinyal(st, now, k, s, dk, db, me, info, jadwal, hidup):
         habis = int(s["waktu"]) + P.SINYAL_BERLAKU_MENIT * 60_000
         p = X.buat(s, k, info, spread, G.berikutnya(jadwal, now, habis + P.AGENDA_JAM * JAM))
         alasan = X.sudah_lewat(p, D.candle(k, P.TF_PANTAU, mulai=p["waktu"], berjalan=True))
-    if alasan == "koin sedang dipegang":
+    if alasan in ("koin sedang dipegang", PINDAH):
         return catat(f"{s['arah']} {k} grade {s['grade']} dilewati: {alasan}.")
     if alasan:
         return _hampir(st, now, k, s["arah"], f"grade {s['grade']} skor {M.angka(s['skor'])}, tapi {alasan}")
@@ -439,13 +445,32 @@ def _kirim_sinyal(st, now, k, s, dk, db, me, info, jadwal, hidup):
 def susun_laporan(st, now, pasar, jadwal, mingguan):
     rentang = 7 * HARI if mingguan else HARI
     berita = sorted([b for b in st["berita"] if b["ts"] >= now - rentang and b.get("poin", 0) >= 4], key=lambda b: (-b["poin"], -b["ts"]))
-    ramai = [k for k, x in pasar.items() if x["volume"] >= P.VOLUME_MIN]
+    ramai = [k for k, x in pasar.items() if x["volume"] >= P.VOLUME_MIN and D.dipakai(x)]
     jurnal = baca_jurnal()
     return {"now": now, "btc": st["btc"], "aktif": st["posisi"], "harga": {k: x["harga"] for k, x in pasar.items()}, "jurnal": jurnal,
-            "koin": {"jumlah": len(ramai), "searah": sum(bool(st["arah"].get(k)) for k in ramai), "tunggu": len(menunggu(st))},
+            "koin": {"jumlah": len(ramai), "searah": sum(bool(st["arah"].get(k)) for k in ramai), "tunggu": len(menunggu(st)),
+                     "okx": sum(map(D.dari_okx, ramai))},
             "berhenti": X.berhenti_hari_ini(jurnal, now), "area": st["area"], "hampir": [x for x in st["hampir"] if x["ts"] >= now - HARI],
             "berita": berita[:10 if mingguan else 7], "agenda": [a for a in jadwal if now <= a["ts"] <= now + (7 if mingguan else 2) * HARI],
             "masalah": [s for s, t in st["sumber_mati"].items() if now - t >= 12 * JAM]}
+
+
+# ================================================================== tambahan: kabar kalau OKX bermasalah
+def cek_okx(st, now):
+    """OKX yang mati tidak menghentikan bot. Pengguna dikabari sekali setelah 1 jam, dan sekali lagi saat pulih."""
+    if D.okx_gagal:
+        st["okx_sejak"] = st.get("okx_sejak") or now
+        st["sumber_mati"].setdefault("OKX", st["okx_sejak"])
+        catat(f"OKX dilewati di putaran ini: {D.okx_gagal}")
+        if now - st["okx_sejak"] >= P.GAGAL_KABARI_JAM * JAM and not st.get("okx_dikabari"):
+            st["okx_dikabari"] = True
+            kabari(st, f"🔧 <b>OKX belum bisa dibaca sejak {M.tgl(st['okx_sejak'], jam=True)}</b>\n{M.e(D.okx_gagal)}\n"
+                       "Bot tetap jalan seperti biasa untuk koin Hyperliquid. Sinyal dari OKX menyusul kalau sudah pulih.")
+        return
+    if st.pop("okx_dikabari", False):
+        kabari(st, "✅ <b>OKX sudah bisa dibaca lagi.</b>")
+    st.pop("okx_sejak", None)
+    st["sumber_mati"].pop("OKX", None)
 
 
 # ================================================================== satu putaran (tiap 15 menit)
@@ -470,6 +495,7 @@ def putaran(paksa_laporan=False):
         hidup = _aman("Berita", cek_berita, st, now) or []
         jadwal = perbarui_agenda(st, now)
         pasar = D.pasar()
+        _aman("Kabar OKX", cek_okx, st, now)
         cari_sinyal(st, now, pasar, jadwal, hidup)
         w = M.wib(now)
         hari_ini = f"{w:%Y-%m-%d}"
@@ -488,7 +514,7 @@ def putaran(paksa_laporan=False):
         st["gagal_sejak"] = st["gagal_sejak"] or now
         if now - st["gagal_sejak"] >= P.GAGAL_KABARI_JAM * JAM and not st["gagal_dikabari"]:
             st["gagal_dikabari"] = True
-            aktif = " Pantau sendiri posisimu di Hyperliquid, karena TP dan SL-nya juga tidak bisa dicek bot." if st["posisi"] else ""
+            aktif = f" Pantau sendiri posisimu di {' dan '.join(sorted({D.bursa(p['koin']) for p in st['posisi']}))}, karena TP dan SL-nya juga tidak bisa dicek bot." if st["posisi"] else ""
             kabari(st, f"🔧 <b>Bot belum bisa membaca data sejak {M.tgl(st['gagal_sejak'], jam=True)}</b>\n{M.e(x)}\nTidak ada sinyal baru sampai pulih.{aktif}")
     else:
         if st["gagal_dikabari"]:
@@ -583,9 +609,9 @@ def cek():
         return "contoh long dan short bisa dibuat"
 
     def pasar():
-        x = D.pasar()
+        x = {k: y for k, y in D.pasar().items() if not D.dari_okx(k)}
         ramai = sorted((k for k in x if x[k]["volume"] >= P.VOLUME_MIN), key=lambda k: -x[k]["volume"])
-        return f"{len(x)} koin crypto, {len(ramai)} di antaranya bervolume minimal $10 juta: {', '.join(ramai[:12])}{', ...' if len(ramai) > 12 else ''}"
+        return f"{len(x)} koin crypto, {len(ramai)} di antaranya bervolume minimal {P.TEKS_VOLUME}: {', '.join(ramai[:12])}{', ...' if len(ramai) > 12 else ''}"
 
     def candle():
         d = {tf: D.candle("BTC", tf, 100) for tf in (P.TF_BESAR, P.TF_KECIL, P.TF_ENTRY, P.TF_PANTAU)}
@@ -604,6 +630,25 @@ def cek():
     uji("Hyperliquid candle", True, candle)
     uji("Hyperliquid order book", True, buku)
     uji("Hyperliquid funding", True, lambda: f"BTC 24 jam {M.persen(D.funding_dibayar('BTC', D.sekarang_ms() - HARI, D.sekarang_ms()) * 100, 4)}")
+    if P.OKX_AKTIF:
+        def okx():
+            x = D.pasar()
+            if D.okx_gagal:
+                raise D.GagalAmbil(D.okx_gagal)
+            x = {k: y for k, y in x.items() if D.dari_okx(k)}
+            tambah = sorted((k for k in x if x[k]["volume"] >= P.VOLUME_MIN and D.dipakai(x[k])), key=lambda k: -x[k]["volume"])
+            return (f"{len(x)} koin crypto, {len(tambah)} koin tambahan bervolume minimal {P.TEKS_VOLUME}: {', '.join(map(D.tanpa_bursa, tambah[:12]))}"
+                    f"{', ...' if len(tambah) > 12 else ''}")
+
+        def candle_okx():
+            d = {tf: D.candle("ETH@OKX", tf, n) for tf, n in ((P.TF_BESAR, P.CANDLE_H4), (P.TF_KECIL, P.CANDLE_H1), (P.TF_ENTRY, 260), (P.TF_PANTAU, 100))}
+            if min(map(len, d.values())) < 90:
+                raise D.GagalAmbil("candle ETH di OKX tidak lengkap")
+            return f"H4, H1, M15 lengkap. ETH {M.harga(d[P.TF_PANTAU][-1, E.C])}"
+        uji("OKX daftar koin", False, okx)
+        uji("OKX candle", False, candle_okx)
+        uji("OKX order book", False, lambda: f"spread ETH {M.persen((lambda b: (b[1] - b[0]) / b[0])(D.buku('ETH@OKX')) * 100, 4, False)}")
+        uji("OKX funding", False, lambda: f"ETH 24 jam {M.persen(D.funding_dibayar('ETH@OKX', D.sekarang_ms() - HARI, D.sekarang_ms()) * 100, 4)}")
     uji("Kalender ekonomi", False, lambda: f"terbaca, {len(N.ambil_kalender())} jadwal Fed/CPI minggu ini")
     _, hidup, mati = N.ambil_semua()
     print(f"  {'OK    ' if len(hidup) >= P.SUMBER_BERITA_MIN else 'GAGAL '} Berita: hidup {', '.join(hidup) or '-'}" + (f" | mati {', '.join(mati)}" if mati else ""))

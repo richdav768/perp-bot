@@ -89,7 +89,7 @@ def buat(h):
         t = dt.datetime.fromtimestamp(p["waktu_masuk"] / 1000, WIB)
         bulan.setdefault((t.year, t.month), []).append(p)
     L += [baris(f"{BULAN[m - 1]} {y}", angka(x)) for (y, m), x in sorted(bulan.items())]
-    L += ["", "-" * 60, "Bagian di bawah memakai SEMUA sinyal yang lolos (tanpa batas 2 posisi), supaya datanya lebih banyak."]
+    L += ["", "-" * 60, f"Bagian di bawah memakai SEMUA sinyal yang lolos (tanpa batas {P.POSISI_MAKS} posisi), supaya datanya lebih banyak."]
     kelompok(L, "PER ARAH", semua, lambda p: p["arah"])
     kelompok(L, "PER POLA", semua, lambda p: p["pola"])
     kelompok(L, "PERSIS FOTO ATAU KEBALIKANNYA", semua, lambda p: "Tanpa pola jelas" if p["br"]["pola"] is None else
