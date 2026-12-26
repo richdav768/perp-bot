@@ -1,0 +1,636 @@
+{
+"antrean": [],
+"arah": {
+"2Z@OKX": "LONG",
+"AAVE@OKX": "LONG",
+"ADA@OKX": "",
+"AI@OKX": "LONG",
+"ALGO@OKX": "LONG",
+"ARB@OKX": "",
+"AT@OKX": "LONG",
+"AVAX@OKX": "",
+"BCH@OKX": "LONG",
+"BNB@OKX": "LONG",
+"BTC": "LONG",
+"BTW@OKX": "",
+"CAP@OKX": "LONG",
+"CC@OKX": "LONG",
+"CHIP@OKX": "LONG",
+"CORE@OKX": "",
+"CRV@OKX": "LONG",
+"DOGE@OKX": "",
+"DOT@OKX": "",
+"ENA": "LONG",
+"ETH": "LONG",
+"FIL@OKX": "",
+"FOGO@OKX": "LONG",
+"HBAR@OKX": "LONG",
+"HOME@OKX": "",
+"HYPE": "",
+"ICP@OKX": "",
+"INIT": "LONG",
+"INJ@OKX": "LONG",
+"LINK@OKX": "LONG",
+"LIT": "LONG",
+"LTC@OKX": "",
+"ME@OKX": "LONG",
+"MMT@OKX": "",
+"MON@OKX": "LONG",
+"MOVE@OKX": "LONG",
+"NEAR": "",
+"O@OKX": "",
+"OKB@OKX": "",
+"ONDO@OKX": "",
+"PEPE@OKX": "",
+"PIEVERSE@OKX": "LONG",
+"PONS@OKX": "",
+"PUMP": "LONG",
+"RIVER@OKX": "LONG",
+"SAHARA@OKX": "LONG",
+"SHIB@OKX": "LONG",
+"SOL": "",
+"STRK": "LONG",
+"STRN@OKX": "",
+"SUI@OKX": "",
+"TAO": "LONG",
+"TRUMP@OKX": "",
+"TRUTH@OKX": "",
+"UNI@OKX": "",
+"USELESS@OKX": "LONG",
+"VVV": "LONG",
+"VVV@OKX": "LONG",
+"WET@OKX": "LONG",
+"WLD": "",
+"WLD@OKX": "",
+"XLM@OKX": "",
+"XMR": "LONG",
+"XPL@OKX": "",
+"XRP": "LONG",
+"ZEC": "LONG",
+"kPEPE": ""
+},
+"area": [],
+"bahaya_terkirim": [],
+"berhenti_kabar": 0,
+"berita": [
+{
+"id": "0a84f2b67710",
+"ikon": "🔴",
+"judul": "Brazil’s Mercado Bitcoin Reopens Crypto Withdrawals Six Weeks After Hack",
+"link": "https://decrypt.co/385319/brazil-mercado-bitcoin-reopens-crypto-withdrawals-six-weeks-after-hack",
+"poin": 5,
+"sumber": "Decrypt",
+"ts": 1797537941000
+},
+{
+"id": "315434a67a62",
+"ikon": "🌍",
+"judul": "Senate Panel Threatens to Compel Nvidia’s Board Chair to Testify Over AI Chip Exports to China",
+"link": "https://decrypt.co/385333/senate-panel-threatens-nvidia-board-testify-ai-chip-exports-china",
+"poin": 5,
+"sumber": "Decrypt",
+"ts": 1797543352000
+},
+{
+"id": "c6a87272a4d9",
+"ikon": "🔴",
+"judul": "Lutnick Expects Indictment 'Very Soon' for Alice Huang, Woman at Center of Nvidia Scandal",
+"link": "https://decrypt.co/385359/lutnick-expects-indictment-very-soon-for-alice-huang-woman-at-center-of-nvidia-scandal",
+"poin": 4,
+"sumber": "Decrypt",
+"ts": 1797589862000
+},
+{
+"id": "c8e55d6d287e",
+"ikon": "🔴",
+"judul": "North Korean Hackers Posed as Crypto Firm 'CITA Lab' to Target DevOps Staff: FBI",
+"link": "https://decrypt.co/385371/north-korean-hackers-posed-as-crypto-firm-cita-lab-to-target-devops-staff-fbi",
+"poin": 5,
+"sumber": "Decrypt",
+"ts": 1797599916000
+},
+{
+"id": "7133193bc2b5",
+"ikon": "🌍",
+"judul": "Important: Transactions with Certain Crypto-Asset Service Providers/Platforms (2026-12-18) Following the EU’s 22nd sanctions package Binance will no longer be processing transactions involving certain crypto-asset servic",
+"link": "https://t.me/binance_announcements/9258",
+"poin": 5,
+"sumber": "Binance",
+"ts": 1797609782000
+},
+{
+"id": "86810495ea32",
+"ikon": "🔴",
+"judul": "Coinbase Drops Identity Verification Provider After Customer Data Breach",
+"link": "https://decrypt.co/385389/coinbase-drops-identity-verification-provider-customer-data-breach",
+"poin": 4,
+"sumber": "Decrypt",
+"ts": 1797616323000
+},
+{
+"id": "8589bbfbd4d7",
+"ikon": "💰",
+"judul": "Crypto Thefts Topped a Record $10 Billion in 2026—With North Korea Behind Most of It",
+"link": "https://decrypt.co/385400/crypto-thefts-record-10-billion-2026-north-korea",
+"poin": 4,
+"sumber": "Decrypt",
+"ts": 1797629762000
+},
+{
+"id": "a55bb0da5a49",
+"ikon": "🔴",
+"judul": "North Korea Can Drain a Crypto Exchange in Minutes. Cashing Out Still Takes Months",
+"link": "https://decrypt.co/385402/north-korea-drain-crypto-exchange-minutes-cashing-takes-months",
+"poin": 5,
+"sumber": "Decrypt",
+"ts": 1797778864000
+},
+{
+"id": "812a55cc1610",
+"ikon": "💰",
+"judul": "'An Orange Dot for Christmas': Strategy Triples Weekly Bitcoin Buy With $68.3M Purchase",
+"link": "https://decrypt.co/385569/an-orange-dot-for-christmas-strategy-triples-weekly-bitcoin-buy-with-68-3m-purchase",
+"poin": 4,
+"sumber": "Decrypt",
+"ts": 1797859668000
+},
+{
+"id": "8f22ca207d3c",
+"ikon": "💰",
+"judul": "Strategy buys 1,500 BTC, lifting bitcoin treasury holdings to 855,000 as Strive adds 40 more",
+"link": "https://www.theblock.co/news/markets/2026-12-21-strategy-buys-1500-bitcoin-855000-btc-strive-bitmine-456324",
+"poin": 4,
+"sumber": "The Block",
+"ts": 1797868655000
+},
+{
+"id": "8b02f92ffe46",
+"ikon": "🔴",
+"judul": "Hong Kong tells crypto brokers to tighten security or halt withdrawals following string of hacks",
+"link": "https://www.theblock.co/news/regulation/2026-12-21-hong-kong-crypto-brokers-tighten-security-halt-withdrawals-following-string-hacks-456325",
+"poin": 5,
+"sumber": "The Block",
+"ts": 1797870654000
+},
+{
+"id": "20edc8499f5c",
+"ikon": "🌍",
+"judul": "House passes bill banning prediction market bets on war and death, sending it to Trump’s desk",
+"link": "https://www.theblock.co/news/regulation/2026-12-21-house-passes-bill-banning-prediction-market-bets-war-death-trump-desk-456425",
+"poin": 5,
+"sumber": "The Block",
+"ts": 1797885211000
+},
+{
+"id": "a0ec1386c23a",
+"ikon": "🔴",
+"judul": "DOJ shuts down 48 websites allegedly tied to crypto Ponzi-style scheme",
+"link": "https://www.theblock.co/news/regulation/2026-12-21-doj-shuts-down-48-websites-allegedly-tied-to-crypto-ponzi-style-scheme-456459",
+"poin": 5,
+"sumber": "The Block",
+"ts": 1797889599000
+},
+{
+"id": "5a5362885564",
+"ikon": "💰",
+"judul": "Strategy’s Saylor warns against rushing Bitcoin’s quantum upgrade, Ethereum OG moves $152 million, and more",
+"link": "https://www.theblock.co/newsletters/the-daily/2026-12-21-strategys-saylor-bitcoin-quantum-upgrade-ethereum-og-moves-152-million-more-crypto-news-456446",
+"poin": 4,
+"sumber": "The Block",
+"ts": 1797914700000
+},
+{
+"id": "9793a0342752",
+"ikon": "🔴",
+"judul": "Binance Margin Will Delist INIT on 2026-12-22 Binance Margin will delist and cease trading on all trading pairs for the following token(s) at 2026-12-22 09:00 (UTC): - Initial (INIT) 👉🏻 Learn more here",
+"link": "https://t.me/binance_announcements/9260",
+"poin": 4,
+"sumber": "Binance",
+"ts": 1797925359000
+},
+{
+"id": "68eafb5f8787",
+"ikon": "🔴",
+"judul": "DOJ Seizes 48 Domains Behind 'PO Wealth Sharing' Crypto Ponzi Scheme",
+"link": "https://decrypt.co/385599/doj-seizes-48-domains-behind-po-wealth-sharing-crypto-ponzi-scheme",
+"poin": 5,
+"sumber": "Decrypt",
+"ts": 1797933907000
+},
+{
+"id": "e3a432e40fc4",
+"ikon": "📜",
+"judul": "Russia passes bill with up to 5 years in prison for illegal crypto mining",
+"link": "https://cointelegraph.com/news/russia-pass-bill-prison-illegal-crypto-mining?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+"poin": 4,
+"sumber": "Cointelegraph",
+"ts": 1797942110000
+},
+{
+"id": "47f4daff5cea",
+"ikon": "🏛",
+"judul": "Bitcoin holds near $45K as chip stocks fall, investors await US inflation data",
+"link": "https://cointelegraph.com/markets/bitcoin-holds-45k-chip-stocks-fall-investors-us-inflation-data?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+"poin": 5,
+"sumber": "Cointelegraph",
+"ts": 1797959735000
+},
+{
+"id": "c5fe03358d4e",
+"ikon": "💰",
+"judul": "JUST IN: Crypto is pumping $BTC rises to $49,000 $ETH rises to $1,570 $ZEC rises to $850 $SOL rises to $62 $180,000,000 in leveraged cryptocurrency positions liquidated in the past 60 minutes. 🔴Live Crypto Liquidations @",
+"link": "https://t.me/WatcherGuru/16937",
+"poin": 4,
+"sumber": "Watcher Guru",
+"ts": 1797978552000
+},
+{
+"id": "0760c4aa8355",
+"ikon": "📜",
+"judul": "US lawmakers urge crypto, banks to go post-quantum in ‘no-fail mission’",
+"link": "https://cointelegraph.com/news/us-lawmakers-urge-crypto-banks-to-go-post-quantum-in-no-fail-mission?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+"poin": 4,
+"sumber": "Cointelegraph",
+"ts": 1797987318000
+},
+{
+"id": "8a5bc4712041",
+"ikon": "🔴",
+"judul": "JUST IN: Apple $AAPL says hackers may have exploited an iPhone security flaw in an \"extremely sophisticated attack.\" 🔴Source: WG News Terminal @WatcherGuru",
+"link": "https://t.me/WatcherGuru/16941",
+"poin": 4,
+"sumber": "Watcher Guru",
+"ts": 1797989014000
+},
+{
+"id": "980c758f7f46",
+"ikon": "🔴",
+"judul": "Governments take services offline as AI hackers threaten Christmas",
+"link": "https://cointelegraph.com/news/governments-take-services-offline-as-ai-hackers-threaten-christmas?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+"poin": 4,
+"sumber": "Cointelegraph",
+"ts": 1797998843000
+},
+{
+"id": "20b2de0b4dca",
+"ikon": "📜",
+"judul": "‘No-fail mission’: US lawmakers press financial and crypto firms on quantum readiness",
+"link": "https://www.theblock.co/news/regulation/2026-12-23-us-lawmakers-press-financial-firms-quantum-readiness-456632",
+"poin": 4,
+"sumber": "The Block",
+"ts": 1798011107000
+},
+{
+"id": "bfb430260b6b",
+"ikon": "🌍",
+"judul": "China takes another swing at Bitcoin mining, this time targets rig production",
+"link": "https://cointelegraph.com/news/china-hardware-sales-crypto-mining-ban?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+"poin": 5,
+"sumber": "Cointelegraph",
+"ts": 1798016417000
+},
+{
+"id": "ccc7a5001416",
+"ikon": "🔴",
+"judul": "JUST IN: 🇵🇱 Poland warns of AI cyberattacks and urges citizens to stock up on cash and fuel. Poland is recording roughly 900 cyber incidents a day this month. Poland's government says hackers are using AI to identify sec",
+"link": "https://t.me/WatcherGuru/16947",
+"poin": 5,
+"sumber": "Watcher Guru",
+"ts": 1798038000000
+},
+{
+"id": "ff12372d3c4a",
+"ikon": "📜",
+"judul": "JUST IN: 🇺🇸 US federal banking regulator OCC considers easing financial requirements for crypto stablecoin issuers. @WatcherGuru",
+"link": "https://t.me/WatcherGuru/16950",
+"poin": 4,
+"sumber": "Watcher Guru",
+"ts": 1798046927000
+},
+{
+"id": "38915e49e61b",
+"ikon": "🏛",
+"judul": "Bitcoin trades near $47K as US inflation fuels rate hike expectations",
+"link": "https://cointelegraph.com/markets/bitcoin-holds-gains-us-core-us-inflation-rises?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+"poin": 5,
+"sumber": "Cointelegraph",
+"ts": 1798047618000
+},
+{
+"id": "1928dab70046",
+"ikon": "📜",
+"judul": "Zelenskyy signs law regulating Ukraine’s crypto market, taxing profits",
+"link": "https://cointelegraph.com/news/zelenskyy-signs-ukraines-crypto-regulation-taxation-bill-law?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+"poin": 4,
+"sumber": "Cointelegraph",
+"ts": 1798049308000
+},
+{
+"id": "13501a0f35e7",
+"ikon": "📜",
+"judul": "JUST IN: 🇺🇦 President Zelensky officially signs law regulating crypto market in Ukraine. @WatcherGuru",
+"link": "https://t.me/WatcherGuru/16952",
+"poin": 4,
+"sumber": "Watcher Guru",
+"ts": 1798050486000
+},
+{
+"id": "2b11564422e9",
+"ikon": "🌍",
+"judul": "JUST IN: 🇨🇳🇺🇸 China considers complete ban on rare earth exports to the US after Congress passed a bill restricting China's access to advanced AI chips. 🔴Source: WG News Terminal @WatcherGuru",
+"link": "https://t.me/WatcherGuru/16953",
+"poin": 5,
+"sumber": "Watcher Guru",
+"ts": 1798054158000
+},
+{
+"id": "f6c305be10cb",
+"ikon": "📜",
+"judul": "SEC, CFTC face mounting political headwinds as they reshape crypto, prediction markets regulation",
+"link": "https://www.theblock.co/news/regulation/2026-12-23-sec-cftc-face-mounting-political-headwinds-as-they-reshape-crypto-prediction-markets-regulation-456028",
+"poin": 4,
+"sumber": "The Block",
+"ts": 1798054262000
+},
+{
+"id": "1b99ae1e7c30",
+"ikon": "🌍",
+"judul": "The Year in Bitcoin 2026: War and Cryptography Threats Scare Investors",
+"link": "https://decrypt.co/385031/the-year-in-bitcoin-2026-war-and-cryptography-threats-scare-investors",
+"poin": 5,
+"sumber": "Decrypt",
+"ts": 1798056062000
+},
+{
+"id": "46bcd1fb05f4",
+"ikon": "📜",
+"judul": "JUST IN: 🇺🇸 US Treasury officially finalizes rules for state regulation of crypto stablecoin issuers under the GENIUS Act. @WatcherGuru",
+"link": "https://t.me/WatcherGuru/16954",
+"poin": 5,
+"sumber": "Watcher Guru",
+"ts": 1798056847000
+},
+{
+"id": "44bddaaa8f0c",
+"ikon": "💰",
+"judul": "Crypto inflows to sanctioned entities fell 32% to nearly $60 billion in 2026: TRM Labs",
+"link": "https://www.theblock.co/news/regulation/2026-12-23-crypto-inflows-to-sanctioned-entities-fell-32-to-nearly-60-billion-in-2026-trm-labs-456655",
+"poin": 4,
+"sumber": "The Block",
+"ts": 1798060367000
+},
+{
+"id": "fa037eaa572e",
+"ikon": "🏛",
+"judul": "JUST IN: 🇺🇸🇨🇳 President Trump says the Federal Reserve is a bigger problem for US than China. \"The biggest problem we have isn't China, it's the Fed.\" @WatcherGuru",
+"link": "https://t.me/WatcherGuru/16956",
+"poin": 6,
+"sumber": "Watcher Guru",
+"ts": 1798069515000
+},
+{
+"id": "cf154ed97f56",
+"ikon": "🔴",
+"judul": "Evernode to shut down and relaunch after hack, warns against buying EVR",
+"link": "https://cointelegraph.com/news/evernode-to-shut-down-and-relaunch-after-hack-warns-against-buying-evr?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+"poin": 4,
+"sumber": "Cointelegraph",
+"ts": 1798075706000
+},
+{
+"id": "9d6fa140ead6",
+"ikon": "🔴",
+"judul": "Singapore police, Tether recover $3.8M in stolen crypto in 6 hours",
+"link": "https://cointelegraph.com/news/singapore-police-tether-recover-38m-in-stolen-crypto-in-6-hours?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+"poin": 5,
+"sumber": "Cointelegraph",
+"ts": 1798080787000
+},
+{
+"id": "271183335958",
+"ikon": "🌍",
+"judul": "Bitcoin, Asian stocks find Christmas cheer in US-China trade truce",
+"link": "https://cointelegraph.com/markets/bitcoin-asian-stocks-christmas-cheer-us-china-trade-truce?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+"poin": 5,
+"sumber": "Cointelegraph",
+"ts": 1798103288000
+},
+{
+"id": "34f6ec0ce074",
+"ikon": "📜",
+"judul": "Asia’s crypto regulation enters new phase of maturity in 2026 as stablecoins take center stage",
+"link": "https://www.theblock.co/news/regulation/2026-12-24-asias-crypto-regulation-enters-new-phase-of-maturity-in-2026-as-stablecoins-take-center-stage-455121",
+"poin": 4,
+"sumber": "The Block",
+"ts": 1798120862000
+},
+{
+"id": "add5a60ff7de",
+"ikon": "🔴",
+"judul": "Butter Network urges users to revoke token approvals as exploit losses top $3 million",
+"link": "https://cointelegraph.com/news/butter-network-urges-users-to-revoke-token-approvals-as-exploit-losses-top-3-million?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+"poin": 4,
+"sumber": "Cointelegraph",
+"ts": 1798133514000
+},
+{
+"id": "085c0a0ce657",
+"ikon": "🌍",
+"judul": "JUST IN: 🇺🇸🇨🇳 President Donald Trump says he will \"soon\" sign a bill to restrict AI chip exports to China. In response, China is considering a complete ban on rare earth exports to the US and has warned it will take \"res",
+"link": "https://t.me/WatcherGuru/16963",
+"poin": 5,
+"sumber": "Watcher Guru",
+"ts": 1798134660000
+},
+{
+"id": "3550970e13a3",
+"ikon": "📜",
+"judul": "Bitcoin ETFs draw $282M on Christmas Eve, reversing weekly outflows",
+"link": "https://cointelegraph.com/news/bitcoin-etfs-281m-christmas-reverse-weekly-losses?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+"poin": 5,
+"sumber": "Cointelegraph",
+"ts": 1798188247000
+},
+{
+"id": "7c113a59984d",
+"ikon": "🔴",
+"judul": "JUST IN: Coinbase confirms $80 million worth of corporate cash was hacked through a now-patched bug. @WatcherGuru",
+"link": "https://t.me/WatcherGuru/16970",
+"poin": 4,
+"sumber": "Watcher Guru",
+"ts": 1798204004000
+},
+{
+"id": "702aa213f094",
+"ikon": "🔴",
+"judul": "Coinbase confirms exploit on Christmas, says user funds safe",
+"link": "https://cointelegraph.com/news/coinbase-christmas-day-exploit-user-funds-safe?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+"poin": 4,
+"sumber": "Cointelegraph",
+"ts": 1798205501000
+},
+{
+"id": "d700a041cf52",
+"ikon": "🏛",
+"judul": "JUST IN: Banks, payment systems and government agencies hit by a series of AI cyberattacks this week. • 🇸🇰🇨🇿 Fio Bank • 🇰🇷 Woori Bank • 🇮🇳 Bank of India • 🇸🇪 Sweden's BankID • 🇫🇷 France's Interior Ministry • 🇰🇷 Korea Fed",
+"link": "https://t.me/WatcherGuru/16971",
+"poin": 4,
+"sumber": "Watcher Guru",
+"ts": 1798216373000
+},
+{
+"id": "1cc8cea2e978",
+"ikon": "🔴",
+"judul": "Crypto’s 12 biggest stories of 2026: From bitcoin’s bear market to Strategy’s BTC sales, tokenized stocks and the $6.3 billion Binance hack",
+"link": "https://www.theblock.co/news/markets/2026-12-25-cryptos-12-biggest-stories-of-2026-from-bitcoins-bear-market-to-strategys-btc-sales-tokenized-stocks-and-the-6-3-billion-binance-hack-447061",
+"poin": 6,
+"sumber": "The Block",
+"ts": 1798225262000
+},
+{
+"id": "daeec3b608ce",
+"ikon": "🔴",
+"judul": "Lido operator Launchnodes to exit Ethereum validators following security breach",
+"link": "https://cointelegraph.com/news/lido-operator-launchnodes-exit-ethereum-validators-security-breach?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+"poin": 5,
+"sumber": "Cointelegraph",
+"ts": 1798235446000
+},
+{
+"id": "d483d767703e",
+"ikon": "🌍",
+"judul": "JUST IN: 🇨🇳🇺🇸 China warns of \"chaos\" if President Trump signs bill restricting its access to advanced AI chips. @WatcherGuru",
+"link": "https://t.me/WatcherGuru/16973",
+"poin": 5,
+"sumber": "Watcher Guru",
+"ts": 1798237512000
+},
+{
+"id": "15e270059511",
+"ikon": "📜",
+"judul": "EU’s MiCA crypto register shows cracks 2 years after rollout",
+"link": "https://cointelegraph.com/magazine/eu-mica-register-cracks-two-years-rollout?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+"poin": 4,
+"sumber": "Cointelegraph",
+"ts": 1798286400000
+},
+{
+"id": "2bf94f168554",
+"ikon": "🔴",
+"judul": "JUST IN: 🇨🇳 Over 50 Chinese payment firms hit by AI cyberattack as hackers steal millions of yuan. 🔴Source: WG News Terminal @WatcherGuru",
+"link": "https://t.me/WatcherGuru/16975",
+"poin": 4,
+"sumber": "Watcher Guru",
+"ts": 1798300329000
+},
+{
+"id": "aadd4a6739f7",
+"ikon": "📜",
+"judul": "US crypto regulation: The year in review and what’s at stake in 2027",
+"link": "https://cointelegraph.com/magazine/us-crypto-regulation-2026-review-whats-stake-2027?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+"poin": 4,
+"sumber": "Cointelegraph",
+"ts": 1798308000000
+},
+{
+"id": "44c5fb804c42",
+"ikon": "🔴",
+"judul": "Coinbase loses $86 million, more than last quarter’s operating income, to Christmas Day hack: onchain data",
+"link": "https://www.theblock.co/news/business/2026-12-26-coinbase-loses-86-million-more-than-last-quarters-operating-income-to-christmas-day-hack-onchain-data-457852",
+"poin": 4,
+"sumber": "The Block",
+"ts": 1798308759000
+},
+{
+"id": "40b3732c628c",
+"ikon": "🔴",
+"judul": "North Korean hackers breached two Binance executives’ computers before separate group stole $6.3 billion: WSJ",
+"link": "https://www.theblock.co/news/regulation/2026-12-26-north-korean-hackers-breached-two-binance-executives-computers-before-separate-group-stole-6-3-billion-wsj-457856",
+"poin": 5,
+"sumber": "The Block",
+"ts": 1798312196000
+}
+],
+"btc": {
+"harga": 49491.0,
+"jarak": 0.03689720586073597,
+"naik": true
+},
+"gagal_dikabari": false,
+"gagal_sejak": 0,
+"hampir": [
+{
+"alasan": "grade A skor 73,0, tapi volume 24 jam baru $4,4 juta",
+"arah": "LONG",
+"koin": "SAHARA@OKX",
+"ts": 1798300952373
+}
+],
+"kalender": [],
+"kalender_ts": 1798309938431,
+"minta_laporan": false,
+"posisi": [],
+"scan_h1": 1798322400000,
+"scan_h4": 1798315200000,
+"sumber_mati": {
+"CoinDesk": 1798109432298,
+"Federal Reserve": 1798109432298
+},
+"tanggal_laporan": "2026-12-26",
+"tg_offset": 424986125,
+"tunggu": [
+{
+"arah": "LONG",
+"atr_h1": 0.10432296617804095,
+"koin": "PIEVERSE@OKX",
+"level": 4.2366,
+"selesai": true,
+"tf": "4h",
+"tutup": 1798300800000.0
+},
+{
+"arah": "LONG",
+"atr_h1": 0.0019879386530638485,
+"koin": "STRN@OKX",
+"level": 0.0488,
+"selesai": false,
+"tf": "1h",
+"tutup": 1798300800000.0
+},
+{
+"arah": "LONG",
+"atr_h1": 0.0019879386530638485,
+"koin": "STRN@OKX",
+"level": 0.05017,
+"selesai": true,
+"tf": "4h",
+"tutup": 1798300800000.0
+},
+{
+"arah": "LONG",
+"atr_h1": 2.432790447282602,
+"koin": "TAO",
+"level": 180.16,
+"selesai": false,
+"tf": "1h",
+"tutup": 1798311600000.0
+},
+{
+"arah": "LONG",
+"atr_h1": 2.931876843987985,
+"koin": "TAO",
+"level": 182.9,
+"selesai": false,
+"tf": "4h",
+"tutup": 1798315200000.0
+},
+{
+"arah": "LONG",
+"atr_h1": 0.038437827902259795,
+"koin": "LIT",
+"level": 2.593277777777778,
+"tf": "1h",
+"tutup": 1798322400000.0
+}
+]
+}
